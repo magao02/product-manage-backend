@@ -43,6 +43,5 @@ import { OrdersController } from './orders.controller';
       inject: [ORDER_REPOSITORY],
     },
   ],
-  exports: [PRODUCT_REPOSITORY],
 })
 export class OrdersModule {}
