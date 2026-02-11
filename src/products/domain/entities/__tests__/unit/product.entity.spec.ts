@@ -1,6 +1,6 @@
 import { ProductEntity } from '../../product.entity';
 
-describe('Product entity (integração)', () => {
+describe('Product entity', () => {
   const validProps = {
     id: 'prod-1',
     name: 'Produto Exemplo',
