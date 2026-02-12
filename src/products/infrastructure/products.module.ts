@@ -10,13 +10,21 @@ import { ListProductsUseCase } from '../application/usecases/listProducts.usecas
 import { GetProductUseCase } from '../application/usecases/getProduct.usecase';
 import { UpdateProductUseCase } from '../application/usecases/updateProduct.usecase';
 import { DeleteProductUseCase } from '../application/usecases/deleteProduct.usecase';
+import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service';
+import { ProductPrismaRepository } from './databases/prisma/repositories/product-prisma.repository';
 
 @Module({
   controllers: [ProductsController],
   providers: [
     {
       provide: PRODUCT_REPOSITORY,
-      useClass: ProductInMemoryRepository,
+      useFactory: (prisma: PrismaService) =>
+        new ProductPrismaRepository(prisma),
+      inject: [PrismaService],
+    },
+    {
+      provide: PrismaService,
+      useClass: PrismaService,
     },
     {
       provide: CreateProductUseCase.UseCase,
