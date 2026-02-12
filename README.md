@@ -1,98 +1,480 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 📦 Products Manager API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API para gestão de **produtos** e **pedidos**, com autenticação JWT, persistência em PostgreSQL e organização arquitetural baseada em **Clean Architecture + Monólito Modular**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+O objetivo do projeto é manter **baixo acoplamento**, **alta testabilidade** e **facilidade de evolução**, permitindo crescimento incremental ou futura extração para microserviços com baixo custo de refatoração.
 
-## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+# 🧱 Visão Arquitetural
 
-## Project setup
+## ✅ Estilo Arquitetural — Monólito Modular por Domínio
 
-```bash
-$ npm install
+O sistema foi projetado como **monólito modular**, organizado por **contextos de domínio**:
+
+- `products`
+- `orders`
+- `auth`
+- `shared`
+
+### Por que monólito modular?
+
+- reduz complexidade operacional inicial
+- mantém deploy simples
+- facilita debugging
+- melhora observabilidade
+- evita custo prematuro de microserviços
+- permite evolução incremental
+
+Cada módulo é **autossuficiente**, contendo:
+
+- entidades
+- contratos
+- casos de uso
+- controllers
+- repositórios
+
+➡️ Isso permite futura extração de módulos para microserviços com baixo impacto.
+
+
+# 🧭 Clean Architecture Aplicada
+
+O projeto segue separação de responsabilidades inspirada em **Clean Architecture**:
+
+domain → application → infrastructure
+
+## 🔹 Domain Layer
+
+Contém:
+
+- entidades
+- value objects
+- regras de negócio
+- contratos de repositório
+
+**Não depende de:**
+
+- NestJS
+- Prisma
+- HTTP
+- banco de dados
+- frameworks
+
+**Motivação:**
+> Regras de negócio devem ser independentes de tecnologia.
+
+
+## 🔹 Application Layer (Use Cases)
+
+Contém:
+
+- casos de uso
+- orquestração de regras
+- validações de fluxo
+- DTOs de entrada/saída
+
+Responsabilidades:
+
+- coordena entidades
+- usa contratos de repositório
+- implementa regras de aplicação
+
+**Não conhece:**
+
+- HTTP
+- controllers
+- Prisma
+
+**Motivação:**
+> Use case representa uma ação do sistema — não um endpoint.
+
+
+## 🔹 Infrastructure Layer
+
+Contém:
+
+- controllers HTTP
+- implementações Prisma
+- módulos NestJS
+- guards
+- interceptors
+- providers
+- config de ambiente
+
+Responsabilidade:
+
+> Adaptar o mundo externo para o domínio.
+
+
+# 🎯 Padrão Use Case
+
+Cada operação relevante é implementada como um **UseCase** dedicado.
+
+Exemplos:
+
+- `CreateProductUseCase`
+- `CreateOrderUseCase`
+- `ListOrdersUseCase`
+
+Fluxo:
+
+Controller → UseCase → Repository Contract → Implementation
+
+## Benefícios
+
+- evita lógica em controllers
+- facilita testes unitários
+- melhora organização
+- permite reutilização
+- reduz acoplamento
+
+
+# 🔌 Injeção de Dependência por Contrato (Tokens)
+
+UseCases dependem de **interfaces**, não de implementações concretas.
+
+Exemplo:
+
+- PRODUCT_REPOSITORY
+- ORDER_REPOSITORY
+
+Registrados via provider token no NestJS o que faz com nós possamos trocar de repository usado com uma alteração rápida e simples de uma dependencia indo entre um bd em memoria, relacional ou não relacional do jeito que for melhor.
+
+## Benefícios
+
+- baixo acoplamento
+- troca fácil de implementação
+- repositórios in-memory para testes
+- mocking simples
+- independência de ORM
+
+# 🗄️ Persistência — PostgreSQL + Prisma
+
+## Banco Relacional
+
+Escolhido devido a:
+
+- relacionamentos fortes
+- integridade referencial
+- consistência transacional
+- modelagem clara de pedidos e itens
+
+## Prisma ORM
+
+Escolhido por:
+
+- tipagem forte
+- migrations versionadas
+- client typesafe
+- alta produtividade
+- boa integração com NestJS
+
+
+# Segurança — JWT + Guard
+
+Autenticação baseada em:
+
+- JWT
+- AuthGuard
+
+Guard é responsável por:
+
+- validar token
+- autorizar acesso
+- proteger rotas
+
+## Por que Guard e não Middleware?
+
+Guard entende metadata de rota e contexto de execução.
+
+➡️ Segurança é responsabilidade do Guard.
+
+
+# Logging — Interceptor Global
+
+Logging implementado com interceptor global usando APP_INTERCEPTOR.
+
+## Por que Interceptor?
+
+Logging é cross-cutting concern:
+
+- não é regra de negócio
+- não é responsabilidade de controller
+- não é responsabilidade de guard
+
+Interceptor permite:
+
+- capturar request
+- capturar response
+- medir tempo de execução
+- registrar status code
+- logar erros
+
+## Por que não no Guard?
+
+Guard deve cuidar apenas de autorização.
+
+# Adapter HTTP — Fastify
+
+NestJS configurado com:
+
+@nestjs/platform-fastify
+
+Motivos:
+
+- maior performance
+- menor overhead
+- melhor throughput
+- arquitetura baseada em plugins
+- melhor sob carga
+
+
+
+# Testabilidade
+
+Arquitetura favorece testes:
+
+- UseCases testáveis isoladamente
+- domínio independente
+- repositórios in-memory
+- mocks por token
+
+Testes não precisam de:
+
+- banco
+- NestJS
+- HTTP
+
+# Estrutura de Pastas
+
+src/
+  products/
+    domain/
+    application/
+    infrastructure/
+
+  orders/
+    domain/
+    application/
+    infrastructure/
+
+  auth/
+    infrastructure/
+
+  shared/
+    infrastructure/
+      database/
+      env-config/
+      interceptors/
+
+# Pipeline de Requisição
+
+  Middleware
+  ↓
+  Guard (Auth)
+  ↓
+  Interceptor (Logging start)
+  ↓
+  Controller
+  ↓
+  UseCase
+  ↓
+  Repository
+  ↓
+  Interceptor (Logging end)
+
+# Configuração de Ambiente
+
+Uso de:
+
+- @nestjs/config
+- dotenv-cli
+
+Permite:
+
+- múltiplos ambientes
+- config tipada
+- separação dev/test/prod
+
+---
+
+# Qualidade de Código
+
+Ferramentas:
+
+- ESLint
+- Prettier
+- Jest
+- ts-jest
+- supertest
+
+Objetivos:
+
+- padronização
+- segurança de tipos
+- detecção precoce de erros
+
+---
+
+# Escalabilidade Futura
+
+A arquitetura permite:
+
+- extração de módulos para microserviços
+- troca de ORM
+- troca de banco
+- troca de adapter HTTP
+- adição de filas/eventos
+
+Sem impacto no domínio e nos casos de uso.
+
+# Execução
+
+## Variáveis de ambiente
+
+Use `.env.development` para execução local e `.env.test` para testes.
+
+Exemplo (base):
+
+```env
+APP_PORT=3000
+NODE_ENV=development
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/projectdb?schema=public&sslmode=disable
+JWT_SECRET=jwt_secret_key
+JWT_EXPIRES_IN=864000
 ```
 
-## Compile and run the project
+## Como executar (sem Docker)
+
+### Pré-requisitos
+- Node.js 20+
+- npm
+- PostgreSQL local em execução
+
+### Passo a passo
+
+1. Instale dependências:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+2. Configure o ambiente:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env.development
 ```
 
-## Deployment
+> Ajuste `DATABASE_URL` para apontar para seu PostgreSQL local.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+3. Gere o cliente Prisma:
 
 ```bash
-$ npm install -g mau
-$ mau deploy
+npx prisma generate --schema ./src/shared/infrastructure/database/prisma/schema.prisma
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+4. Aplique as migrations:
 
-## Resources
+```bash
+npx prisma migrate deploy --schema ./src/shared/infrastructure/database/prisma/schema.prisma
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+5. Suba a API em modo desenvolvimento:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+npm run start:dev
+```
 
-## Support
+6. A API ficará disponível em:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```text
+http://localhost:3000
+```
 
-## Stay in touch
+## Como executar (com Docker)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Pré-requisitos
+- Docker
+- Docker Compose
 
-## License
+### Passo a passo
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+1. Suba os containers de banco e aplicação:
+
+```bash
+docker compose up --build -d
+```
+
+2. Aplique as migrations dentro do container da aplicação:
+
+```bash
+docker compose exec app npx prisma migrate deploy --schema ./src/shared/infrastructure/database/prisma/schema.prisma
+```
+
+3. Verifique logs da aplicação (opcional):
+
+```bash
+docker compose logs -f app
+```
+
+4. A API ficará disponível em:
+
+```text
+http://localhost:3000
+```
+
+### Parar ambiente Docker
+
+```bash
+docker compose down
+```
+
+Para remover volumes (incluindo dados do banco):
+
+```bash
+docker compose down -v
+```
+
+## Fluxo de autenticação
+
+1. Gere token no endpoint:
+
+```http
+POST /auth/sign
+```
+
+2. Use o token no header:
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+3. Endpoints de `products` e `orders` exigem autenticação.
+
+## Scripts úteis
+
+```bash
+npm run build
+npm run start:dev
+npm run test
+npm run test:cov
+npm run lint
+```
+
+## Próximos passos arquiteturais que eu faria caso fosse escalar essa aplicação
+
+- Adicionar versionamento de API (`/v1`).
+- Introduzir documentação OpenAPI/Swagger.
+- Criar estratégia de refresh token e rotação de segredo.
+
+
+# Setup rápido
+
+- npm install
+
+- cp .env.example .env.development
+
+- npx dotenv-cli -e .env.development -- npx prisma generate --schema ./src/shared/infrastructure/database/prisma/schema.prisma
+
+- npx dotenv-cli -e .env.development -- npx prisma migrate --schema ./src/shared/infrastructure/database/prisma/schema.prisma
+
+- npm run start:dev
