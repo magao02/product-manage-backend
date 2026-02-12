@@ -10,6 +10,7 @@ import {
   Query,
   Put,
   HttpCode,
+  UseGuards,
 } from '@nestjs/common';
 
 import { CreateProductDto } from './dtos/create-product.dto';
@@ -20,6 +21,7 @@ import { ListProductsUseCase } from '../application/usecases/listProducts.usecas
 import { UpdateProductUseCase } from '../application/usecases/updateProduct.usecase';
 import { DeleteProductUseCase } from '../application/usecases/deleteProduct.usecase';
 import { ListProductsDto } from './dtos/list-products.dto';
+import { AuthGuard } from '@/auth/infrastructure/auth/auth.guard';
 
 @Controller('products')
 export class ProductsController {
@@ -38,31 +40,34 @@ export class ProductsController {
   @Inject(DeleteProductUseCase.UseCase)
   private deleteProductUseCase: DeleteProductUseCase.UseCase;
 
+  @UseGuards(AuthGuard)
   @Post()
   create(@Body() createProductDto: CreateProductDto) {
     return this.createProdctUseCase.execute(createProductDto);
   }
 
+  @UseGuards(AuthGuard)
   @Get()
   findAll(@Query() searchParams: ListProductsDto) {
     return this.listProductsUseCase.execute(searchParams);
   }
 
+  @UseGuards(AuthGuard)
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.getProductUseCase.execute({ id });
   }
 
+  @UseGuards(AuthGuard)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
-    console.log('updateProductDto', updateProductDto);
-    console.log('id', id);
     return this.updateProductUseCase.execute({
       id,
       data: { id, ...updateProductDto },
     });
   }
 
+  @UseGuards(AuthGuard)
   @HttpCode(204)
   @Delete(':id')
   remove(@Param('id') id: string) {

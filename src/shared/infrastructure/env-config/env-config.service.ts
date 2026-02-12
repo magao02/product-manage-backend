@@ -13,4 +13,11 @@ export class EnvConfigService implements EnvConfig {
   getEnv(): string {
     return this.configService.get<string>('NODE_ENV', 'development');
   }
+
+  getjwtSecret(): string {
+    return this.configService.get<string>('JWT_SECRET', 'jwt_secret_key');
+  }
+  getjwtExpiresIn(): number {
+    return this.configService.get<number>('JWT_EXPIRES_IN', 86400);
+  }
 }

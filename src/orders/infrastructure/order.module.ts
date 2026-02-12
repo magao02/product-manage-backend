@@ -15,8 +15,9 @@ import { GetOrderUseCase } from '../application/usecases/getOrder.usecase';
 import { OrdersController } from './orders.controller';
 import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service';
 import { OrderPrismaRepository } from './databases/prisma/repositories/order-prisma.repository';
+import { AuthModule } from '@/auth/infrastructure/auth/auth.module';
 @Module({
-  imports: [ProductsModule],
+  imports: [ProductsModule, AuthModule],
   controllers: [OrdersController],
   providers: [
     {

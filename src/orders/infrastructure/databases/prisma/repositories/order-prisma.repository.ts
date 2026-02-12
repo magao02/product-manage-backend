@@ -43,7 +43,6 @@ export class OrderPrismaRepository implements OrderRepository.repository {
         take: props.perPage && props.perPage > 0 ? props.perPage : 15,
       }),
     });
-    console.log('Models retrieved from database:', await models);
     const items = new OrderRepository.SearchOutput({
       items: (await models).map(model => OrderModelMapper.toEntity(model)),
       total: await counter,
@@ -57,7 +56,6 @@ export class OrderPrismaRepository implements OrderRepository.repository {
   }
   async insert(entity: OrderEntity): Promise<void> {
     try {
-      console.log('Inserting order:', entity);
       const data = OrderModelMapper.toPrisma(entity);
 
       await this.prisma.order.create({

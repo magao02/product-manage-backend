@@ -12,8 +12,10 @@ import { UpdateProductUseCase } from '../application/usecases/updateProduct.usec
 import { DeleteProductUseCase } from '../application/usecases/deleteProduct.usecase';
 import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service';
 import { ProductPrismaRepository } from './databases/prisma/repositories/product-prisma.repository';
+import { AuthModule } from '@/auth/infrastructure/auth/auth.module';
 
 @Module({
+  imports: [AuthModule],
   controllers: [ProductsController],
   providers: [
     {
