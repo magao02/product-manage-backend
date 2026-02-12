@@ -1,11 +1,5 @@
 import { Entity } from '@/shared/domain/entities/entity';
-
-export type OrderItem = {
-  productId: string;
-  name: string;
-  price: number;
-  quantity: number;
-};
+import { OrderItem } from './order-item.entity';
 
 export type OrderProps = {
   items: OrderItem[];
@@ -52,7 +46,7 @@ export class OrderEntity extends Entity<OrderProps> {
     if (quantity < 0) throw new Error('Quantidade inválida');
     const item = this.props.items.find(i => i.productId === productId);
     if (!item) throw new Error('Item não encontrado no pedido');
-    item.quantity = quantity;
+    item.updateQuantity(quantity);
     this.recalculateTotal();
   }
 
@@ -61,10 +55,7 @@ export class OrderEntity extends Entity<OrderProps> {
   }
 
   private recalculateTotal(): void {
-    this.props.total = this.props.items.reduce(
-      (sum, i) => sum + i.price * i.quantity,
-      0,
-    );
+    this.props.total = this.props.items.reduce((sum, i) => sum + i.subtotal, 0);
   }
 
   private validateProps(props: OrderProps): void {

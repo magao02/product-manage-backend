@@ -1,6 +1,5 @@
 import {
   OrderEntity,
-  OrderItem,
   OrderStatus,
 } from '@/orders/domain/entities/order.entity';
 import { ProductRepository } from '@/products/domain/repositories/product.repository';
@@ -10,6 +9,7 @@ import { UseCase as DefaultUseCase } from '@/shared/application/usecases/use-cas
 import { OrderRepository } from '@/orders/domain/repositories/order.repository';
 import { NotFoundError } from '@/shared/domain/errors/not-found-error';
 import { InsufficientStockError } from '../errors/Insufficient-stock-error';
+import { OrderItem } from '@/orders/domain/entities/order-item.entity';
 
 export namespace CreateOrderUseCase {
   export type Input = {
@@ -47,12 +47,14 @@ export namespace CreateOrderUseCase {
             `Insufficient stock for product ${product.name}`,
           );
         }
-        orderitems.push({
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: item.quantity,
-        });
+        const orderItem = new OrderItem(
+          item.productId,
+          product.name,
+          product.price,
+          item.quantity,
+        );
+        orderitems.push(orderItem);
+
         if (status === OrderStatus.Concluído) {
           product.decreaseStock(item.quantity);
           await this.productRepository.update(product);

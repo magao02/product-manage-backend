@@ -1,5 +1,6 @@
 import { OrderEntity } from '@/orders/domain/entities/order.entity';
 import { OrderRepository } from '@/orders/domain/repositories/order.repository';
+import { NotFoundError } from '@/shared/domain/errors/not-found-error';
 import { SearchableInMemoryRepository } from '@/shared/domain/repositories/searchable-in-memory.repository';
 import { SortDirection } from '@/shared/domain/repositories/searchable-repository-contract';
 export class OrderInMemoryRepository

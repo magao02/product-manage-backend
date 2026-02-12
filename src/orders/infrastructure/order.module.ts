@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { OrderInMemoryRepository } from './databases/in-memory/repositories/order-in-memory.repository';
 
 import { ProductsModule } from '@/products/infrastructure/products.module';
 import {
@@ -14,13 +13,20 @@ import {
 import { ListOrdersUseCase } from '../application/usecases/listOrders.usecase';
 import { GetOrderUseCase } from '../application/usecases/getOrder.usecase';
 import { OrdersController } from './orders.controller';
+import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service';
+import { OrderPrismaRepository } from './databases/prisma/repositories/order-prisma.repository';
 @Module({
   imports: [ProductsModule],
   controllers: [OrdersController],
   providers: [
     {
       provide: ORDER_REPOSITORY,
-      useClass: OrderInMemoryRepository,
+      useFactory: (prisma: PrismaService) => new OrderPrismaRepository(prisma),
+      inject: [PrismaService],
+    },
+    {
+      provide: PrismaService,
+      useClass: PrismaService,
     },
     {
       provide: CreateOrderUseCase.UseCase,

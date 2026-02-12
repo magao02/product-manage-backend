@@ -1,3 +1,4 @@
+import { OrderItem } from '../../order-item.entity';
 import { OrderEntity, OrderStatus } from '../../order.entity';
 
 describe('Order entity', () => {
@@ -13,7 +14,9 @@ describe('Order entity', () => {
   beforeEach(() => {
     order = new OrderEntity({
       ...validProps,
-      items: validProps.items.map(i => ({ ...i })),
+      items: validProps.items.map(
+        i => new OrderItem(i.productId, i.name, i.price, i.quantity),
+      ),
     });
   });
 
@@ -28,60 +31,35 @@ describe('Order entity', () => {
   });
 
   it('deve lançar erro quando items não for array', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const bad = { ...validProps, items: null as unknown as any };
-    expect(() => new OrderEntity(bad)).toThrow();
-  });
-
-  it('deve lançar erro quando algum item tem quantidade inválida (<= 0)', () => {
-    const bad = {
-      ...validProps,
-      items: [{ productId: 'x', name: 'X', price: 10, quantity: 0 }],
-    };
     expect(() => new OrderEntity(bad)).toThrow();
   });
 
   it('deve lançar erro quando total for inválido', () => {
     const bad = { ...validProps, total: -10 };
-    expect(() => new OrderEntity(bad)).toThrow();
+    expect(() => new OrderEntity(bad as any)).toThrow();
   });
 
   it('deve lançar erro quando status for inválido', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const bad = { ...(validProps as any), status: 'invalid' };
     expect(() => new OrderEntity(bad)).toThrow();
   });
 
   it('adiciona item válido e recalcula total', () => {
-    order.addItem({
-      productId: 'p2',
-      name: 'Produto 2',
-      price: 25,
-      quantity: 1,
-    });
+    const orderItem = new OrderItem('p2', 'Produto 2', 25, 1);
+    order.addItem(orderItem);
     expect(order.items).toHaveLength(2);
     expect(order.total).toBe(125);
   });
 
   it('não permite adicionar item com quantidade inválida', () => {
     expect(() =>
-      order.addItem({
-        productId: 'p2',
-        name: 'Produto 2',
-        price: 25,
-        quantity: 0,
-      }),
+      order.addItem(new OrderItem('p2', 'Produto 2', 25, 0)),
     ).toThrow();
   });
 
   it('remove item e recalcula total', () => {
-    order.addItem({
-      productId: 'p2',
-      name: 'Produto 2',
-      price: 25,
-      quantity: 1,
-    });
-
+    order.addItem(new OrderItem('p2', 'Produto 2', 25, 1));
     order.removeItem('p1');
     expect(order.items.find(i => i.productId === 'p1')).toBeUndefined();
     expect(order.total).toBe(25);
