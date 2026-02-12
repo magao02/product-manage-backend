@@ -1,13 +1,13 @@
-# 📦 Products Manager API
+# Products Manager API
 
 API para gestão de **produtos** e **pedidos**, com autenticação JWT, persistência em PostgreSQL e organização arquitetural baseada em **Clean Architecture + Monólito Modular**.
 
 O objetivo do projeto é manter **baixo acoplamento**, **alta testabilidade** e **facilidade de evolução**, permitindo crescimento incremental ou futura extração para microserviços com baixo custo de refatoração.
 
 
-# 🧱 Visão Arquitetural
+#  Visão Arquitetural
 
-## ✅ Estilo Arquitetural — Monólito Modular por Domínio
+## Estilo Arquitetural — Monólito Modular por Domínio
 
 O sistema foi projetado como **monólito modular**, organizado por **contextos de domínio**:
 
@@ -33,16 +33,16 @@ Cada módulo é **autossuficiente**, contendo:
 - controllers
 - repositórios
 
-➡️ Isso permite futura extração de módulos para microserviços com baixo impacto.
+Isso permite futura extração de módulos para microserviços com baixo impacto.
 
 
-# 🧭 Clean Architecture Aplicada
+# Clean Architecture Aplicada
 
 O projeto segue separação de responsabilidades inspirada em **Clean Architecture**:
 
 domain → application → infrastructure
 
-## 🔹 Domain Layer
+##  Domain Layer
 
 Contém:
 
@@ -63,7 +63,7 @@ Contém:
 > Regras de negócio devem ser independentes de tecnologia.
 
 
-## 🔹 Application Layer (Use Cases)
+##  Application Layer (Use Cases)
 
 Contém:
 
@@ -88,7 +88,7 @@ Responsabilidades:
 > Use case representa uma ação do sistema — não um endpoint.
 
 
-## 🔹 Infrastructure Layer
+##  Infrastructure Layer
 
 Contém:
 
@@ -105,7 +105,7 @@ Responsabilidade:
 > Adaptar o mundo externo para o domínio.
 
 
-# 🎯 Padrão Use Case
+#  Padrão Use Case
 
 Cada operação relevante é implementada como um **UseCase** dedicado.
 
@@ -128,7 +128,7 @@ Controller → UseCase → Repository Contract → Implementation
 - reduz acoplamento
 
 
-# 🔌 Injeção de Dependência por Contrato (Tokens)
+#  Injeção de Dependência por Contrato (Tokens)
 
 UseCases dependem de **interfaces**, não de implementações concretas.
 
@@ -147,7 +147,7 @@ Registrados via provider token no NestJS o que faz com nós possamos trocar de r
 - mocking simples
 - independência de ORM
 
-# 🗄️ Persistência — PostgreSQL + Prisma
+#  Persistência — PostgreSQL + Prisma
 
 ## Banco Relacional
 
@@ -186,7 +186,7 @@ Guard é responsável por:
 
 Guard entende metadata de rota e contexto de execução.
 
-➡️ Segurança é responsabilidade do Guard.
+Segurança é responsabilidade do Guard.
 
 
 # Logging — Interceptor Global
